@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice Game</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .player {
+            display: inline-block;
+            width: 100px;
+            margin: 20px;
+            padding: 20px;
+            border: 2px solid black;
+            border-radius: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .active-player {
+            border-color: #4CAF50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .dice {
+            font-size: 100px;
+            margin: 20px;
+            min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Dice Game</h1>
+    
+    <div>
+        <label for="target">Target Score!</label>
+        <input type="number" id="target" value="50" min="1">
+    </div>
+    
+    <div class="players-container">
+        <div class="player" id="player1-box">
+            <h2>Player 1</h2>
+            <div class="dice" id="dice1"></div>
+            <p>Score: <span id="score1">0</span></p>
+            <button id="button1" onclick="rollDice()">Roll Dice</button>
+        </div>
+        
+        <div class="player" id="player2-box">
+            <h2>Player 2</h2>
+            <div class="dice" id="dice2"></div>
+            <p>Score: <span id="score2">0</span></p>
+            <button id="button2" onclick="rollDice()" disabled>Roll Dice</button>
+        </div>
+    </div>
+    
+    <br>
+    <button onclick="resetGame()">Reset Game</button>
+    
+    <script>
+        let scores = [0, 0];
+        const diceSymbols = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+        let currentPlayer = 1;
+        const targetInput = document.getElementById('target');
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            updatePlayerUI();
+        });
+
+        function updatePlayerUI() {
+            document.getElementById("button1").disabled = (currentPlayer !== 1);
+            document.getElementById("button2").disabled = (currentPlayer !== 2);
+            
+            document.getElementById("player1-box").classList.toggle('active-player', currentPlayer === 1);
+            document.getElementById("player2-box").classList.toggle('active-player', currentPlayer === 2);
+        }
+
+        function switchPlayer() {
+            currentPlayer = (currentPlayer === 1) ? 2 : 1;
+            updatePlayerUI();
+        }
+
+        function checkWin(playerIndex, target) {
+            if (scores[playerIndex] >= target) {
+                document.getElementById("button1").disabled = true;
+                document.getElementById("button2").disabled = true;
+
+                const winner = playerIndex + 1;
+                alert(`Player ${winner} wins with a score of ${scores[playerIndex]}!`);
+                document.getElementById("player1-box").classList.remove('active-player');
+                document.getElementById("player2-box").classList.remove('active-player');
+                return true;
+            }
+            return false;
+        }
+
+        function rollDice() {
+            const roll = Math.floor(Math.random() * 6) + 1;
+            const target = parseInt(targetInput.value);
+            
+            const playerIndex = currentPlayer - 1;
+            
+            document.getElementById(`dice${currentPlayer}`).textContent = diceSymbols[roll - 1];
+            
+            scores[playerIndex] += roll;
+            document.getElementById(`score${currentPlayer}`).textContent = scores[playerIndex];
+
+            if (checkWin(playerIndex, target)) {
+                return;
+            }
+
+            switchPlayer();
+        }
+
+        function resetGame() {
+            scores = [0, 0];
+            currentPlayer = 1;
+            
+            document.getElementById("score1").textContent = "0";
+            document.getElementById("score2").textContent = "0";
+            document.getElementById("dice1").textContent = "";
+            document.getElementById("dice2").textContent = "";
+            
+            updatePlayerUI();
+        }
+    </script>
+</body>
+</html>
